@@ -6,14 +6,6 @@
 会議ログの前処理、検索、根拠付き回答、Slack連携を行うコードです。
 「Hermes Agent型」は独自実装の名称で、外部のHermes Agent本体は使用していません。
 
-## 共同開発での担当範囲（@iwashita0703）
-
-- [会議ログのデータベース作成](./データベース例/)
-- [Google Meet・Nottaの文字起こし整形プログラムの実装](./notta・googlemeeting議事録整形/)
-- [n8nを使った各処理の連携](./n8n/)
-- [RAG型プログラム](./RAG型/)の一部実装
-- GBrainの一部実装
-
 ## 構成
 
 - `Hermes Agent型/`: 会議ログの検索・回答、Slack Socket Mode Bot、評価スクリプト、単体テスト
