@@ -26,7 +26,6 @@ SUPPORTED_EXTENSIONS = {".md", ".markdown", ".txt"}
 IGNORED_DOCUMENT_NAMES = {"_batch_log.txt"}
 DEFAULT_SYSTEM_PATH = Path(__file__).with_name("system.md")
 DEFAULT_CONFIG_PATH = Path(__file__).with_name("config.json")
-DEFAULT_GOAL_PATH = Path(__file__).parent.parent / "目標１.txt"
 DEFAULT_EMBEDDING_CACHE_PATH = Path(__file__).parent / ".cache" / "gemini_embeddings.json"
 DEFAULT_EMBEDDING_MODEL = "gemini-embedding-001"
 DEFAULT_EMBEDDING_DIMENSIONS = 768
@@ -577,7 +576,6 @@ def get_gemini_api_key() -> str:
     api_key = (
         get_env_or_windows_user_env("GEMINI_API_KEY")
         or get_env_or_windows_user_env("GOOGLE_API_KEY")
-        or load_gemini_key_from_goal_file()
     )
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY または GOOGLE_API_KEY が設定されていません。")
@@ -2459,17 +2457,6 @@ def get_env_or_windows_user_env(name: str) -> str | None:
             return value if value else None
     except OSError:
         return None
-
-
-def load_gemini_key_from_goal_file(goal_path: Path = DEFAULT_GOAL_PATH) -> str | None:
-    if not goal_path.exists():
-        return None
-
-    text = goal_path.read_text(encoding="utf-8")
-    matches = re.findall(
-        r"(?m)^\s*(AIza[0-9A-Za-z_\-]+|AQ\.[0-9A-Za-z_\-]+)\s*$", text
-    )
-    return matches[-1] if matches else None
 
 
 def run_chat(

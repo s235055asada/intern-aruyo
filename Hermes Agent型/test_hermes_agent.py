@@ -19,7 +19,6 @@ from hermes_agent import (
     has_question_topic_support,
     is_summary_question,
     load_gbrain_query_cache,
-    load_gemini_key_from_goal_file,
     requested_meeting_sequence,
     retrieve_keyword,
     save_gbrain_query_cache,
@@ -85,14 +84,6 @@ class ConversationTests(unittest.TestCase):
 
 
 class SearchTests(unittest.TestCase):
-    def test_gemini_key_can_be_loaded_from_goal_file_during_testing(self) -> None:
-        with TemporaryDirectory() as directory:
-            path = Path(directory) / "goal.txt"
-            dummy_key = "AI" + "za_test_key"
-            path.write_text(f"目標\n{dummy_key}\n", encoding="utf-8")
-
-            self.assertEqual(dummy_key, load_gemini_key_from_goal_file(path))
-
     def test_japanese_bm25_uses_character_ngrams(self) -> None:
         tokens = tokenize_for_bm25("重複応募")
 
