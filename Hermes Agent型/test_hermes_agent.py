@@ -453,7 +453,7 @@ class GeminiFallbackTests(unittest.TestCase):
             answer = answer_with_gemini("system", "question", "gemini-2.5-flash")
 
         self.assertEqual("フォールバック回答", answer)
-        self.assertIn("gemini-2.5-flash-lite", post_json.call_args_list[1].args[0])
+        self.assertIn("gemini-3.5-flash-lite", post_json.call_args_list[1].args[0])
 
 
 class AdviceTests(unittest.TestCase):

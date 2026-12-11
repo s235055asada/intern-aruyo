@@ -2387,6 +2387,8 @@ def answer_with_gemini(
         )
         if selected_model.startswith("gemini-2.5-flash"):
             payload["generationConfig"]["thinkingConfig"] = {"thinkingBudget": 0}
+        else:
+            payload["generationConfig"].pop("thinkingConfig", None)
         if deadline is None:
             return post_gemini_json(url, payload)
         remaining = deadline - time.monotonic()
@@ -2398,7 +2400,7 @@ def answer_with_gemini(
         result = generate(model_name)
     except RuntimeError as exc:
         fallback_model = os.getenv(
-            "GEMINI_FALLBACK_MODEL", "gemini-2.5-flash-lite"
+            "GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite"
         ).removeprefix("models/")
         if "Gemini API error 503" not in str(exc) or fallback_model == model_name:
             raise
@@ -2611,7 +2613,7 @@ def main() -> None:
     docs_dir = resolve_docs_dir(args.docs_dir, args.config)
     model = args.model
     if model is None:
-        model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash") if args.provider == "gemini" else os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+        model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite") if args.provider == "gemini" else os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
 
     if args.chat:
         run_chat(

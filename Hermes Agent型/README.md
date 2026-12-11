@@ -8,7 +8,7 @@ Botをメンションして会議ログへ質問できます。設定は
 [`SLACK_SETUP.md`](./SLACK_SETUP.md)を参照してください。
 
 Slack版は資料を起動時にメモリへ読み込み、24時間経過後の質問をきっかけに
-バックグラウンドで更新します。既定モデルは`gemini-2.5-flash-lite`、回答待機上限は16秒です。
+バックグラウンドで更新します。既定モデルは`gemini-3.5-flash-lite`、回答待機上限は16秒です。
 曖昧な改善相談には、職種と相談テーマの根拠に基づく「提案」と確認質問を返します。
 
 ## 参照するMDフォルダ
@@ -219,7 +219,7 @@ $env:GEMINI_API_KEY="あなたのGemini APIキー"
 python .\hermes_agent.py "質問文" --provider gemini
 ```
 
-既定のGeminiモデルは `gemini-2.5-flash` です。
+既定のGeminiモデルは `gemini-3.5-flash-lite` です。
 
 ## 精度改善版の検索
 

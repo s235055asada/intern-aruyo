@@ -110,7 +110,7 @@ python .\slack_bot.py
 Hermes Slack Botを起動します。対象: Cから始まるチャンネルID
 ```
 
-既定では`gemini-2.5-flash-lite`とローカルBM25検索を使います。検索方式などを変える場合は次のように
+既定では`gemini-3.5-flash-lite`とローカルBM25検索を使います。検索方式などを変える場合は次のように
 指定できます。
 
 ```powershell
