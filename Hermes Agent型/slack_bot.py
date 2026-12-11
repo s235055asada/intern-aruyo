@@ -69,7 +69,7 @@ def format_slack_answer(answer: str, include_sources: bool = False) -> str:
                 lines.append("*参照ファイル*")
             continue
         if not include_sources:
-            line = re.sub(r"\s*\[S\d+\]", "", line).rstrip()
+            line = re.sub(r"\s*\[(?:S\d+|E\d+_\d+)\]", "", line).rstrip()
         if line.startswith("会議での背景: "):
             line = line.removeprefix("会議での背景: ")
         elif line.startswith("参考にした考え方: "):

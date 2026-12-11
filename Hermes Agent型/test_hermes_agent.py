@@ -457,6 +457,38 @@ class GeminiFallbackTests(unittest.TestCase):
 
 
 class AdviceTests(unittest.TestCase):
+    def test_hr_advice_paraphrases(self):
+        for q in ("どのように設計したらいい？", "内定辞退にはどんな取り組みが必要？",
+                  "どのような質問をしたらいい？", "選考基準をどのように変えたらいい？"):
+            self.assertTrue(is_advice_question(q), q)
+        self.assertFalse(is_advice_question("前回決まった選考基準は？"))
+
+    def test_drive_id_requires_matching_text_and_retains_distant_evidence(self):
+        from hermes_agent import drive_file_id, match_gbrain_result, retrieve_keyword
+        path = Path("採用.txt")
+        meta = DocumentMetadata("選考", None, (), None)
+        chunks = [DocumentChunk(path, n, text, meta) for n, text in
+                  [(1, "書類選考での初回スクリーニングについて話す。"),
+                   (9, "書類選考ではRubyの担当経験を確認する。")]]
+        slug = "drive-" + drive_file_id(path)
+        self.assertIs(match_gbrain_result(slug, chunks[1].text, chunks), chunks[1])
+        self.assertIsNone(match_gbrain_result(slug, "無関係", chunks))
+        self.assertEqual({1, 9}, {c.chunk_index for c in retrieve_keyword("書類選考", chunks)})
+
+    def test_hr_thread_drilldown_keeps_topic_and_focus(self) -> None:
+        from hermes_agent import advice_follow_up, thread_drilldown
+        history = [
+            {"role": "user", "content": "経理採用をどう進める？"},
+            {"role": "assistant", "content": "面接で担当した業務を確認してはどうでしょう。"},
+        ]
+        question = "面接では何を聞く？ 回答のどこを見ればいい？"
+        self.assertTrue(thread_drilldown(question, history))
+        self.assertFalse(thread_drilldown(question, []))
+        self.assertIn("経理採用", contextual_search_query(question, history))
+        history.extend([{"role": "user", "content": question}, {"role": "assistant", "content": "回答例です。"}])
+        self.assertIn("経理採用", contextual_search_query("なぜ？", history))
+        self.assertFalse(advice_follow_up("新人のオンボーディングをどう進める？"))
+
     def test_default_is_concise_and_detail_is_enabled_only_when_requested(self) -> None:
         from hermes_agent import wants_detailed_answer
         contexts = [DocumentChunk(Path("meeting.txt"), 1, "選考基準を共有する。", DocumentMetadata("定例", None, (), None))]
@@ -530,15 +562,25 @@ class AdviceTests(unittest.TestCase):
     def test_follow_up_continues_consultation_with_history(self) -> None:
         from hermes_agent import answer_question
         contexts = [DocumentChunk(Path("engineering.txt"), 1, "エンジニアの書類選考に待ち時間がある。", DocumentMetadata("定例", None, (), None))]
-        with patch("hermes_agent.answer_with_gemini", return_value="提案: 書類選考の待ち時間短縮を検討してください。[S1]") as generate:
+        with patch("hermes_agent.answer_with_gemini", return_value='{"support":"nearby","answer":"書類選考の待ち時間を短くしましょう。","evidence":["E1_1"]}') as generate:
             answer = answer_question(
                 "書類選考です", Path("docs"), "gemini-2.5-flash-lite", "gemini",
                 chunks=contexts, system_prompt="system", structured=False,
                 conversation_history=[{"role": "user", "content": "エンジニアの選考フローどうしたら"}],
             )
-        self.assertIn("回答モード: 相談", generate.call_args.args[1])
-        self.assertIn("提案:", answer)
-        self.assertEqual(1, answer.count("確認:"))
+        self.assertTrue(generate.call_args.kwargs["advice_schema"])
+        self.assertIn("待ち時間を短く", answer)
+        self.assertIn("直接の答えはありません", answer)
+        self.assertIn("engineering.txt", answer)
+
+    def test_three_recommendations_without_meeting_records(self) -> None:
+        from hermes_agent import answer_question
+        with patch("hermes_agent.answer_with_gemini", return_value='{"support":"none","answer":"1. 設計 2. 検証 3. 協働","evidence":[]}'):
+            answer = answer_question("エンジニアの選考フローで聞く重視した方がいいことを三つほど教えて",
+                                     Path("."), "test", "gemini", structured=False, chunks=[])
+        self.assertIn("直接の答えはありません", answer)
+        self.assertIn("3. 協働", answer)
+        self.assertNotIn("根拠:", answer)
 
     def test_user_examples_are_consultations_but_fact_question_is_not(self) -> None:
         self.assertTrue(is_advice_question("経理採用を上手く行かせるには"))
